@@ -1,6 +1,6 @@
-# Autonomous Debugging
+# Ultimately Debugging System For AI Coding
 
-Autonomous Debugging is an agent skill for investigating software defects, verifying repairs, and preserving evidence-backed lessons across sessions. It covers regressions, build and integration failures, performance problems, and issues in interactive applications.
+Ultimately Debugging System is an agent skill for investigating software defects, verifying repairs, and preserving evidence-backed lessons across sessions. It covers regressions, build and integration failures, performance problems, and issues in interactive applications.
 
 ## Use the skill
 
