@@ -26,7 +26,7 @@ Record expected behavior, actual behavior, exact reproduction steps, environment
 Inspect browser console and network requests, server logs, stack traces, test output, process state, dependency versions, configuration, and relevant metrics or traces. Correlate events across layers using timestamps or request IDs. Prefer existing observability before adding temporary instrumentation. For silent failures, add targeted instrumentation around entry, exit, branching, and error boundaries.
 
 ## 3. Map the execution path
-Trace the actual path from input to expected output. Identify every gate, transformation, asynchronous boundary, and external dependency. For each boundary record input, expected output, observed output, and status: PASS, FAIL, or UNKNOWN. Do not assume upstream or downstream components work. Locate the earliest observed divergence.
+Trace the actual path from input to expected output. Identify every gate, transformation, asynchronous boundary, and external dependency. Map callers and consumers of likely change sites, including public APIs, configuration, serialized data, and relevant tests. Record which downstream behaviors can be affected. For each boundary record input, expected output, observed output, and status: PASS, FAIL, or UNKNOWN. Do not assume upstream or downstream components work. Locate the earliest observed divergence.
 
 ## 4. Generate and prioritize hypotheses
 Maintain a short hypothesis ledger: hypothesis, supporting evidence, contradicting evidence, discriminating test, result. Rank by evidence, diagnostic value, cost, and risk. Select the cheapest safe experiment that distinguishes competing explanations. Include environmental and integration causes, not just application code.
@@ -43,7 +43,19 @@ Repair the violated contract or invariant at the appropriate layer. Follow repos
 ## 8. Verify
 Run the original reproduction, targeted regression tests, relevant existing tests, and applicable lint, type checking, and build commands. Verify the user-visible or API-level behavior, not just intermediate success. Test negative cases, permissions, boundary inputs, and relevant concurrency or failure paths. Remove temporary diagnostics and restore normal execution gates. Repeat the original reproduction with normal configuration. Report exactly which checks ran and their results.
 
-## 9. Loop and escalation
+## 9. Security and edge-case review
+After the repair, inspect changed input and trust boundaries. Check validation, authorization, encoding, secret exposure, filesystem/process/network access and dependency changes where relevant. Derive tests from the changed contract, including malformed, absent, boundary, duplicate and failure inputs when applicable. Use existing project security scanners and dependency audit commands when available. Confirm findings before changing code, never use production data or credentials, and record unavailable checks explicitly.
+
+## 10. Change impact review
+Before editing, identify callers, consumers and contracts that depend on the target behavior. After editing, check affected paths at their boundaries and select tests for the dependent behaviors, not only the changed function. If a dependency cannot be traced or verified, record the unknown and its impact.
+
+## 11. Scope and documentation review
+Compare the final diff with the initial working tree and the requested outcome. Account for every changed path, preserve user edits, and remove temporary or unrelated changes introduced during the task. Update relevant documentation, examples and configuration guidance when behavior or setup changes. If no documentation update is needed, record the reason.
+
+## 12. Repository health scan
+For an explicit broad review or cleanup, run the repository's existing quality, security and dependency checks across the project. Where those tools are absent, search for likely issues and inspect matches before reporting. Label confirmed findings by severity with file, evidence and impact. Keep unrelated findings separate from the active fix. Report coverage and gaps. Do not install tools or upload source without authorization.
+
+## 13. Loop and escalation
 If verification fails, capture new evidence and return to step 2. After three experiments without meaningful information gain, stop the current line of investigation, reassess assumptions, widen the boundary map, and choose a different diagnostic method. This is a strategy-change threshold, not a limit on total debugging attempts. If blocked by unavailable credentials, tools, environments, or reproducible input, complete all independent safe checks and ask one focused question. Do not enter an unbounded retry loop.
 
 ## Stack-specific diagnostic adapters
@@ -73,7 +85,7 @@ Maintain a compact record throughout investigation:
 - Confirmed defects, changes, and outstanding checks.
 
 ## Completion report
-Provide: observed failure; root cause and confirming evidence; files changed and rationale; tests and actual results; remaining uncertainty, blockers, and any decisions made without explicit user guidance. Use one status: VERIFIED, PARTIALLY VERIFIED, BLOCKED, or UNRESOLVED. A build alone does not justify VERIFIED for a runtime defect.
+Provide a concise report with one status: VERIFIED, PARTIALLY VERIFIED, BLOCKED, or UNRESOLVED. Include the observed failure, confirmed cause and evidence, changed files and rationale, checks actually run and results, security and edge-case review, scope and documentation review, and remaining uncertainty or blockers. State impact for failed or unavailable checks. A build alone does not justify VERIFIED for a runtime defect.
 
 ## Example: Angular route appears blank
 1. Reproduce navigation and capture router events and browser errors.

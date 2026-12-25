@@ -20,3 +20,11 @@ The agent discovers how to run the project, reproduces the issue, tests hypothes
 
 - The [goal tracker](runtime/GOALS.md) records tasks and evidence in a local state file and runs with Python 3.
 - The [MCP client](runtime/README.md) connects to an approved local stdio server when the agent host lacks native MCP tools. Its Python dependencies and configuration are documented in the runtime guide.
+
+The [offline setup guide](runtime/README.md#offline-installation-and-diagnostics) covers bundled wheels for Linux x86-64 with CPython 3.14, environment checks and call history.
+
+The skill also runs a code quality review gate after repairs. It checks the full diff with project-provided tools and asks the agent to fix confirmed, relevant findings before completion.
+
+The final review also checks that changes stay within the task scope, preserve existing user edits, and update relevant documentation when behavior or setup changes.
+
+Completion reports include verified evidence, actual check results, security and edge-case findings, scope and documentation review, and remaining unknowns.

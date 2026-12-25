@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "demo": {
+      "command": ".venv/bin/python",
+      "args": ["runtime/demo_server.py"]
+    }
+  }
+}

@@ -3,6 +3,9 @@
 Apply to games, mods, desktop apps, editors and any interactive defect. Runtime execution is a required investigation step, not an optional suggestion, whenever authorized tools and environment permit it. Own the launch, interaction, capture, diagnosis, repair and relaunch yourself.
 
 ## Discover capabilities before choosing a strategy
+
+Discovery is followed by action. For each task step, select the available tool that can produce the needed observation or perform the requested interaction, validate its live schema and call it in the same workflow. Continue to the next needed call without waiting for the user to request each invocation. Reuse discoveries while valid. Do not invoke unrelated tools or tools that exceed the task's authorization.
+
 - Enumerate available MCP servers, tools, resources and their schemas using the host's actual discovery mechanisms. Inspect project launch tasks, engine/editor integrations, GUI automation, screenshot capture, accessibility trees, debugger and profiler integrations. Never invent MCP tools or assume a server is connected.
 - Prefer engine-specific MCP for scene/entity inspection, console, play mode, input and state; desktop/computer-use MCP for native windows, accessibility, mouse, keyboard and screenshots; browser automation for webviews when applicable. Combine them with shell, logs and debuggers. MCP is a transport, not proof of execution.
 - If MCP is absent, use existing authorized native automation, engine CLI, test harnesses, accessibility APIs and screenshot utilities. Do not silently install servers, grant permissions or bypass sandbox restrictions. Request only essential missing access after exhausting available alternatives.

@@ -37,10 +37,54 @@ async def run(a):
 
 def main():
     os.umask(0o077)
-    p=argparse.ArgumentParser(); p.add_argument('--state',type=pathlib.Path,default=pathlib.Path.home()/'.local/state/autonomous-debugging'); p.add_argument('--config'); p.add_argument('--server'); p.add_argument('--timeout',type=float,default=60); p.add_argument('action',choices=['list','call','stats']); p.add_argument('tool',nargs='?'); p.add_argument('arguments',nargs='?',default='{}'); a=p.parse_args(); a.state.mkdir(parents=True,exist_ok=True); ledger=a.state/'runtime.jsonl'
-    if a.action=='stats':
-        rows=[json.loads(x) for x in ledger.read_text().splitlines() if x.strip()] if ledger.exists() else []
-        print(json.dumps({'calls':len(rows),'failures':sum(not x['ok'] for x in rows),'elapsed_seconds':sum(x['seconds'] for x in rows)},indent=2)); return
+    p = argparse.ArgumentParser()
+    p.add_argument('--state', type=pathlib.Path, default=pathlib.Path.home()/'.local/state/autonomous-debugging')
+    p.add_argument('--config')
+    p.add_argument('--server')
+    p.add_argument('--timeout', type=float, default=60)
+    p.add_argument('--limit', type=int, default=20)
+    p.add_argument('--failed', action='store_true')
+    p.add_argument('action', choices=['list','call','stats','history','doctor'])
+    p.add_argument('tool', nargs='?')
+    p.add_argument('arguments', nargs='?', default='{}')
+    a = p.parse_args()
+    if a.action == 'doctor':
+        import sys
+        from importlib.metadata import version
+        checks = {}
+        for package in ('mcp', 'jsonschema'):
+            try:
+                __import__(package)
+                checks[package] = version(package)
+            except Exception as exc:
+                checks[package] = {'error': str(exc)}
+        ok = all(isinstance(value, str) for value in checks.values())
+        print(json.dumps(dict(python=sys.version.split()[0], packages=checks, ok=ok), indent=2))
+        raise SystemExit(0 if ok else 1)
+    ledger = a.state/'runtime.jsonl'
+    if a.action in ('stats', 'history'):
+        from collections import deque
+        if a.limit < 1:
+            p.error('--limit must be positive')
+        recent = deque(maxlen=a.limit)
+        stats = dict(calls=0, failures=0, elapsed_seconds=0)
+        if ledger.exists():
+            with ledger.open() as stream:
+                for line in stream:
+                    if not line.strip():
+                        continue
+                    row = json.loads(line)
+                    if a.server and row['server'] != a.server:
+                        continue
+                    if a.failed and row['ok']:
+                        continue
+                    recent.append(row)
+                    stats['calls'] += 1
+                    stats['failures'] += int(not row['ok'])
+                    stats['elapsed_seconds'] += row['seconds']
+        print(json.dumps(stats if a.action == 'stats' else list(recent), indent=2))
+        return
+    a.state.mkdir(parents=True, exist_ok=True)
     if not a.config or not a.server or (a.action=='call' and not a.tool): p.error('config, server and (for call) tool required')
     start=time.monotonic(); ok=False
     try:
